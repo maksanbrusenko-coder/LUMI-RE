@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUMIÈRE — Простір естетики та краси</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: { 50: '#FDFBF8', 100: '#F9F5F0', 200: '#F2EAE0', 300: '#E6D8C7' },
+                        gold: { 400: '#D4B483', 500: '#C5A065', 600: '#A88248' },
+                        powder: { 100: '#F7ECEB', 200: '#EEDAD7', 300: '#DFBFB9' },
+                        charcoal: { 800: '#3A3532', 900: '#262220' }
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Manrope"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 20px 40px -15px rgba(197, 160, 101, 0.16)',
+                        'card': '0 10px 30px -10px rgba(38, 34, 32, 0.06)',
+                        'glow': '0 0 25px rgba(212, 180, 131, 0.45)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+        body { background-color: #FDFBF8; color: #262220; font-family: 'Manrope', sans-serif; overflow-x: hidden; }
+        #scroll-progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #D4B483, #A88248, #EEDAD7); z-index: 60; width: 0%; transition: width 0.12s ease-out; }
+        .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform; }
+        .reveal.reveal-scale { transform: scale(0.95) translateY(20px); }
+        .reveal.active { opacity: 1; transform: translateY(0) translateX(0) scale(1); }
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+        @keyframes pulseGlow { 0%, 100% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+        .animate-blob { animation: pulseGlow 9s ease-in-out infinite; }
+        .glow-blob { background: radial-gradient(circle, rgba(212,180,131,0.24) 0%, rgba(247,236,235,0.16) 50%, rgba(253,251,248,0) 72%); }
+        .btn-shimmer { position: relative; overflow: hidden; }
+        .btn-shimmer::after { content: ''; position: absolute; top: -50%; left: -75%; width: 50%; height: 200%; background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.28) 50%, rgba(255,255,255,0) 100%); transform: rotate(25deg); transition: left 0.75s cubic-bezier(0.19, 1, 0.22, 1); }
+        .btn-shimmer:hover::after { left: 130%; }
+        .hover-lift { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease; }
+        .hover-lift:hover { transform: translateY(-6px); }
+        .tab-indicator { position: absolute; bottom: 0; height: 2px; background: linear-gradient(90deg, #C5A065, #D4B483); border-radius: 9999px; transition: left 0.38s cubic-bezier(0.22, 1, 0.36, 1), width 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+        @keyframes fadeScaleIn { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .item-fade-in { animation: fadeScaleIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .modal-backdrop { opacity: 0; transition: opacity 0.32s ease; }
+        .modal-backdrop.open { opacity: 1; }
+        .modal-panel { transform: translateY(20px) scale(0.96); opacity: 0; transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease; }
+        .modal-backdrop.open .modal-panel { transform: translateY(0) scale(1); opacity: 1; }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold-400/30 selection:text-charcoal-900">
+    <div id="scroll-progress"></div>
+
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 bg-cream-50/85 backdrop-blur-md border-b border-cream-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="#" class="flex items-center gap-2.5 group">
+                    <span class="w-9 h-9 rounded-full bg-gradient-to-tr from-gold-600 to-gold-400 flex items-center justify-center text-white font-serif text-lg italic shadow-sm group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">L</span>
+                    <span class="font-serif text-2xl sm:text-3xl tracking-[0.2em] font-semibold text-charcoal-900">LUMIÈRE</span>
+                </a>
+
+                <nav class="hidden lg:flex items-center space-x-7 text-sm font-medium text-charcoal-800">
+                    <a href="#services" class="relative py-2 hover:text-gold-600 transition-colors">Послуги та ціни</a>
+                    <a href="#portfolio" class="relative py-2 hover:text-gold-600 transition-colors">Приклади робіт</a>
+                    <a href="#masters" class="relative py-2 hover:text-gold-600 transition-colors">Майстри</a>
+                    <a href="#about" class="relative py-2 hover:text-gold-600 transition-colors">Про салон</a>
+                    <a href="#reviews" class="relative py-2 hover:text-gold-600 transition-colors">Відгуки</a>
+                    <a href="#contacts" class="relative py-2 hover:text-gold-600 transition-colors">Контакти</a>
+                </nav>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="openBookingModal()" class="btn-shimmer hidden sm:inline-flex items-center gap-2 bg-charcoal-900 hover:bg-gold-600 text-cream-50 text-sm font-medium px-6 py-3 rounded-full transition-all duration-300 shadow-sm hover:shadow-glow active:scale-95">
+                        <span>Записатися онлайн</span>
+                        <i class="ph ph-sparkle text-gold-400"></i>
+                    </button>
+                    <button id="mobile-menu-btn" aria-label="Відкрити меню" class="lg:hidden p-2.5 rounded-full text-charcoal-900 hover:bg-cream-200/60 transition-colors">
+                        <i class="ph ph-list text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden lg:hidden bg-cream-50/95 backdrop-blur-lg border-b border-cream-200 px-4 pt-2 pb-6 space-y-1.5 shadow-lg">
+            <a href="#services" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-charcoal-800 hover:bg-cream-100">Послуги та ціни</a>
+            <a href="#portfolio" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-charcoal-800 hover:bg-cream-100">Приклади робіт</a>
+            <a href="#masters" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-charcoal-800 hover:bg-cream-100">Майстри</a>
+            <a href="#about" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-charcoal-800 hover:bg-cream-100">Про салон</a>
+            <a href="#reviews" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-charcoal-800 hover:bg-cream-100">Відгуки</a>
+            <a href="#contacts" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-charcoal-800 hover:bg-cream-100">Контакти</a>
+            <div class="pt-3 px-2">
+                <button onclick="openBookingModal()" class="btn-shimmer w-full flex justify-center items-center gap-2 bg-charcoal-900 text-cream-50 text-base font-medium px-6 py-3.5 rounded-full shadow-sm">
+                    <span>Записатися онлайн</span>
+                    <i class="ph ph-sparkle text-gold-400"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <section class="relative pt-28 pb-16 lg:pt-36 lg:pb-24 overflow-hidden">
+        <div class="glow-blob animate-blob absolute -top-20 -right-20 w-[520px] h-[520px] rounded-full pointer-events-none"></div>
+        <div class="glow-blob animate-blob absolute top-40 -left-32 w-[460px] h-[460px] rounded-full pointer-events-none" style="animation-delay: 3s;"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                <div class="lg:col-span-6 space-y-6 sm:space-y-8 text-center lg:text-left">
+                    <div class="reveal inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-powder-100 border border-powder-200 text-charcoal-800 text-xs sm:text-sm font-medium tracking-wide">
+                        <span class="w-2 h-2 rounded-full bg-gold-500 animate-ping"></span>
+                        <span>Преміальний догляд у серці міста</span>
+                    </div>
+                    <h1 class="reveal delay-100 font-serif text-4xl sm:text-5xl lg:text-6xl xl:text-[64px] font-medium leading-[1.12] text-charcoal-900">
+                        Мистецтво розкривати <br class="hidden sm:inline">
+                        <span class="italic text-gold-600 font-normal">ваше природне</span> сяйво
+                    </h1>
+                    <p class="reveal delay-200 text-base sm:text-lg text-charcoal-800/80 max-w-xl mx-auto lg:mx-0 leading-relaxed font-light">
+                        LUMIÈRE — це камерний простір естетики, де передові методики косметології, делікатне фарбування та ритуали релаксації поєднуються заради вашої гармонії.
+                    </p>
+                    <div class="reveal delay-300 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <button onclick="openBookingModal()" class="btn-shimmer w-full sm:w-auto px-8 py-4 rounded-full bg-gold-500 hover:bg-gold-600 text-white font-medium text-base transition-all duration-300 shadow-soft hover:shadow-glow flex items-center justify-center gap-2.5 active:scale-95">
+                            <span>Записатися на візит</span>
+                            <i class="ph ph-arrow-right text-lg"></i>
+                        </button>
+                        <a href="#portfolio" class="w-full sm:w-auto px-8 py-4 rounded-full bg-cream-100 hover:bg-cream-200 border border-cream-300 text-charcoal-900 font-medium text-base transition-all duration-300 flex items-center justify-center gap-2">
+                            <i class="ph ph-images text-gold-600 text-lg"></i>
+                            <span>Приклади робіт</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="lg:col-span-6 relative reveal reveal-scale delay-200">
+                    <div class="aspect-[4/5] rounded-t-[180px] rounded-b-[32px] overflow-hidden shadow-soft border-4 border-white bg-cream-200 relative group">
+                        <img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=900&q=80" alt="Атмосфера салону краси LUMIÈRE" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-1000 ease-out">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="py-20 lg:py-28 bg-cream-100/70 border-y border-cream-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+                <span class="text-xs uppercase tracking-[0.2em] text-gold-600 font-semibold">Меню краси</span>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-charcoal-900 mt-2">Послуги та вартість</h2>
+            </div>
+            <div class="flex justify-center mb-10 reveal">
+                <div id="service-tabs-wrapper" class="relative inline-flex flex-wrap justify-center gap-1 sm:gap-2 pb-2 border-b border-cream-300/70">
+                    <div id="service-tab-indicator" class="tab-indicator hidden sm:block"></div>
+                    <div id="category-filters" class="flex flex-wrap justify-center gap-2 sm:gap-3"></div>
+                </div>
+            </div>
+            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 reveal"></div>
+        </div>
+    </section>
+
+    <section id="portfolio" class="py-20 lg:py-28 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+                <span class="text-xs uppercase tracking-[0.2em] text-gold-600 font-semibold">Естетика в деталях</span>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-charcoal-900 mt-2">Приклади наших робіт</h2>
+            </div>
+            <div class="flex justify-center mb-10 reveal">
+                <div id="portfolio-tabs-wrapper" class="relative inline-flex flex-wrap justify-center gap-1 sm:gap-2 pb-2 border-b border-cream-300/70">
+                    <div id="portfolio-tab-indicator" class="tab-indicator hidden sm:block"></div>
+                    <div id="portfolio-filters" class="flex flex-wrap justify-center gap-2 sm:gap-3"></div>
+                </div>
+            </div>
+            <div id="portfolio-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 reveal"></div>
+        </div>
+    </section>
+
+    <section id="masters" class="py-20 lg:py-28 bg-cream-100/70 border-y border-cream-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12 reveal">
+                <span class="text-xs uppercase tracking-[0.2em] text-gold-600 font-semibold">Команда експертів</span>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-charcoal-900 mt-2">Наші майстри</h2>
+            </div>
+            <div id="masters-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8"></div>
+        </div>
+    </section>
+
+    <section id="about" class="py-20 lg:py-28">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="reveal reveal-scale relative rounded-3xl overflow-hidden bg-gradient-to-r from-charcoal-900 via-charcoal-800 to-charcoal-900 text-cream-50 p-8 sm:p-12 lg:p-14 shadow-soft">
+                <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
+                    <div class="space-y-3 text-center lg:text-left max-w-2xl">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-400 text-xs uppercase tracking-widest font-medium">Спеціальна пропозиція</span>
+                        <h3 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium">Знайомство з <span class="italic text-gold-400">LUMIÈRE</span> — знижка 15%</h3>
+                    </div>
+                    <button onclick="openBookingModal({ promo: true })" class="btn-shimmer shrink-0 px-8 py-4 rounded-full bg-gold-500 hover:bg-gold-400 text-charcoal-900 font-semibold text-base transition-all duration-300 shadow-lg">Отримати привілей</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="reviews" class="py-16 bg-cream-100/70 border-y border-cream-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="font-serif text-3xl sm:text-4xl font-medium text-charcoal-900">Відгуки гостей — 4.9 ★</h2>
+        </div>
+    </section>
+
+    <section id="booking-section" class="py-20 lg:py-28">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 reveal reveal-scale">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 lg:p-12 shadow-soft border border-cream-200">
+                <div class="text-center mb-8">
+                    <span class="text-xs uppercase tracking-[0.2em] text-gold-600 font-semibold">Швидке бронювання</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-medium text-charcoal-900 mt-2">Записатися на процедуру</h2>
+                </div>
+                <form id="inline-booking-form" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-charcoal-800/80 font-semibold mb-2">Послуга</label>
+                            <select id="inline-service" required class="w-full px-4 py-3.5 rounded-2xl bg-cream-50 border border-cream-300 text-charcoal-900 text-sm"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-charcoal-800/80 font-semibold mb-2">Спеціаліст</label>
+                            <select id="inline-master" required class="w-full px-4 py-3.5 rounded-2xl bg-cream-50 border border-cream-300 text-charcoal-900 text-sm"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-charcoal-800/80 font-semibold mb-2">Дата візиту</label>
+                            <input type="date" id="inline-date" required class="w-full px-4 py-3.5 rounded-2xl bg-cream-50 border border-cream-300 text-charcoal-900 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-charcoal-800/80 font-semibold mb-2">Час</label>
+                            <select id="inline-time" required class="w-full px-4 py-3.5 rounded-2xl bg-cream-50 border border-cream-300 text-charcoal-900 text-sm">
+                                <option value="10:00">10:00</option><option value="11:30">11:30</option><option value="13:00">13:00</option>
+                                <option value="14:30">14:30</option><option value="16:00">16:00</option><option value="17:30">17:30</option><option value="19:00">19:00</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-charcoal-800/80 font-semibold mb-2">Ваше ім'я</label>
+                            <input type="text" id="inline-name" placeholder="Наприклад, Анна" required class="w-full px-4 py-3.5 rounded-2xl bg-cream-50 border border-cream-300 text-charcoal-900 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-charcoal-800/80 font-semibold mb-2">Телефон</label>
+                            <input type="tel" id="inline-phone" placeholder="+38 (099) 000-00-00" required class="w-full px-4 py-3.5 rounded-2xl bg-cream-50 border border-cream-300 text-charcoal-900 text-sm">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-shimmer w-full py-4 rounded-full bg-charcoal-900 hover:bg-gold-600 text-cream-50 font-medium text-base transition-all duration-300 shadow-md">Підтвердити онлайн-запис</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contacts" class="bg-charcoal-900 text-cream-100 pt-16 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-6 pb-8 border-b border-cream-100/10">
+                <span class="font-serif text-2xl tracking-[0.2em] font-semibold text-white">LUMIÈRE</span>
+                <div class="flex items-center gap-3">
+                    <a data-social="telegram" href="https://t.me/your_telegram" target="_blank" rel="noopener noreferrer" aria-label="Telegram" class="w-10 h-10 rounded-full bg-white/5 hover:bg-gold-500 text-cream-100 hover:text-charcoal-900 flex items-center justify-center transition-all">
+                        <i class="ph ph-telegram-logo text-xl"></i>
+                    </a>
+                    <a data-social="instagram" href="https://www.instagram.com/your_instagram/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-10 h-10 rounded-full bg-white/5 hover:bg-gold-500 text-cream-100 hover:text-charcoal-900 flex items-center justify-center transition-all">
+                        <i class="ph ph-instagram-logo text-xl"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="pt-6 text-xs text-cream-200/50 text-center">© 2026 Салон краси LUMIÈRE.</div>
+        </div>
+    </footer>
+
+    <!-- LIGHTBOX -->
+    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal-900/75 backdrop-blur-md modal-backdrop" role="dialog" aria-modal="true">
+        <div class="bg-cream-50 w-full max-w-4xl rounded-3xl shadow-2xl border border-cream-200 overflow-hidden modal-panel relative max-h-[92vh] flex flex-col md:flex-row">
+            <button onclick="closeLightbox()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 text-charcoal-900 flex items-center justify-center z-20"><i class="ph ph-x text-lg"></i></button>
+            <div class="md:w-1/2 bg-cream-200 relative min-h-[280px]">
+                <img id="lightbox-img" src="" alt="" class="w-full h-full object-cover">
+                <span id="lightbox-category-badge" class="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-white/90 text-xs font-semibold text-gold-600"></span>
+            </div>
+            <div class="md:w-1/2 p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
+                <div class="space-y-4">
+                    <h3 id="lightbox-title" class="font-serif text-3xl font-semibold text-charcoal-900"></h3>
+                    <p id="lightbox-desc" class="text-sm text-charcoal-800/80"></p>
+                    <div class="p-4 rounded-2xl bg-white border border-cream-200 space-y-2 text-sm">
+                        <div class="flex justify-between"><span>Техніка:</span><span id="lightbox-technique" class="font-medium"></span></div>
+                        <div class="flex justify-between"><span>Майстер:</span><span id="lightbox-master" class="font-semibold"></span></div>
+                        <div class="flex justify-between"><span>Вартість:</span><span id="lightbox-price" class="font-bold text-gold-600"></span></div>
+                    </div>
+                </div>
+                <button id="lightbox-book-btn" class="btn-shimmer mt-6 w-full py-3.5 px-6 rounded-full bg-charcoal-900 text-cream-50 font-medium text-sm">Записатися на цю послугу</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOOKING MODAL -->
+    <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal-900/60 backdrop-blur-sm modal-backdrop" role="dialog" aria-modal="true">
+        <div class="bg-cream-50 w-full max-w-lg rounded-3xl shadow-2xl border border-cream-200 overflow-hidden modal-panel relative max-h-[92vh] overflow-y-auto">
+            <button onclick="closeBookingModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-cream-200/70 text-charcoal-900 flex items-center justify-center z-10"><i class="ph ph-x text-lg"></i></button>
+
+            <div id="modal-form-container" class="p-6 sm:p-8">
+                <div class="mb-6">
+                    <span class="text-xs uppercase tracking-[0.2em] text-gold-600 font-semibold">Онлайн-запис</span>
+                    <h3 class="font-serif text-3xl font-medium text-charcoal-900 mt-1">Ваш візит у LUMIÈRE</h3>
+                    <div id="modal-promo-badge" class="hidden mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-powder-100 text-gold-600 text-xs font-medium">
+                        <i class="ph-fill ph-sparkle"></i><span>Застосовано знижку 15% на перший візит</span>
+                    </div>
+                </div>
+                <form id="modal-booking-form" class="space-y-4">
+                    <div><label class="block text-xs font-semibold mb-1.5">Оберіть послугу</label><select id="modal-service" required class="w-full px-4 py-3 rounded-2xl bg-white border border-cream-300 text-sm"></select></div>
+                    <div><label class="block text-xs font-semibold mb-1.5">Майстер</label><select id="modal-master" required class="w-full px-4 py-3 rounded-2xl bg-white border border-cream-300 text-sm"></select></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold mb-1.5">Дата</label><input type="date" id="modal-date" required class="w-full px-3.5 py-3 rounded-2xl bg-white border border-cream-300 text-sm"></div>
+                        <div><label class="block text-xs font-semibold mb-1.5">Час</label><select id="modal-time" required class="w-full px-3.5 py-3 rounded-2xl bg-white border border-cream-300 text-sm"><option value="10:00">10:00</option><option value="11:30">11:30</option><option value="13:00">13:00</option><option value="14:30">14:30</option><option value="16:00">16:00</option><option value="17:30">17:30</option><option value="19:00">19:00</option></select></div>
+                    </div>
+                    <div><label class="block text-xs font-semibold mb-1.5">Ваше ім'я</label><input type="text" id="modal-name" required class="w-full px-4 py-3 rounded-2xl bg-white border border-cream-300 text-sm"></div>
+                    <div><label class="block text-xs font-semibold mb-1.5">Контактний телефон</label><input type="tel" id="modal-phone" required class="w-full px-4 py-3 rounded-2xl bg-white border border-cream-300 text-sm"></div>
+                    <button type="submit" class="btn-shimmer w-full mt-2 py-4 rounded-full bg-gold-500 hover:bg-gold-600 text-white font-semibold text-base">Забронювати час</button>
+                </form>
+            </div>
+
+            <div id="modal-success-container" class="hidden p-6 sm:p-8 text-center">
+                <div class="w-16 h-16 rounded-full bg-gold-500/15 text-gold-600 flex items-center justify-center mx-auto mb-4"><i class="ph-fill ph-check-circle text-4xl"></i></div>
+                <h3 class="font-serif text-3xl font-medium text-charcoal-900">Заявку надіслано!</h3>
+                <p id="booking-send-status" class="text-xs text-charcoal-800/70 mt-2"></p>
+                <div id="booking-summary-box" class="mt-5 p-5 rounded-2xl bg-white border border-cream-200 text-left space-y-2 text-sm"></div>
+
+                <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <a id="success-telegram-btn" href="#" target="_blank" rel="noopener noreferrer"
+                       class="py-3.5 px-5 rounded-full bg-charcoal-900 hover:bg-gold-600 text-cream-50 text-sm font-medium flex items-center justify-center gap-2 transition-colors">
+                        <i class="ph ph-telegram-logo text-lg"></i><span>Перейти в Telegram</span>
+                    </a>
+                    <a id="success-instagram-btn" href="#" target="_blank" rel="noopener noreferrer"
+                       class="py-3.5 px-5 rounded-full border border-cream-300 bg-white hover:bg-cream-100 text-charcoal-900 text-sm font-medium flex items-center justify-center gap-2 transition-colors">
+                        <i class="ph ph-instagram-logo text-lg"></i><span>Перейти в Instagram</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const WEB3FORMS_ACCESS_KEY = '9310a39f-9e76-4a87-9639-5e53a13c5880';
+        const TELEGRAM_USERNAME = 'your_telegram'; // замініть на ваш нік без @
+        const INSTAGRAM_USERNAME = 'your_instagram'; // замініть на ваш нік без @
+
+        const servicesData = [
+            { id: 'hair-1', category: 'Волосся', title: 'Складне фарбування Airtouch / Шатуш', duration: '3.5 – 4 години', price: '4 800 грн', desc: 'Плавні сонячні переливи зі збереженням якості волосся.' },
+            { id: 'hair-2', category: 'Волосся', title: 'Авторська жіноча стрижка та укладка', duration: '90 хв', price: '1 650 грн', desc: 'Індивідуальний підбір форми та укладка брашингом.' },
+            { id: 'nail-1', category: 'Нігтьовий сервіс', title: 'Комплекс: манікюр + вирівнювання + Luxio', duration: '90 хв', price: '1 350 грн', desc: 'Комбінований манікюр зі стійким гелевим покриттям.' },
+            { id: 'cosmo-2', category: 'Косметологія', title: 'Доглядова програма «Порцелянова шкіра»', duration: '60 хв', price: '2 500 грн', desc: 'Інтенсивне зволоження та масаж обличчя.' },
+            { id: 'brow-1', category: 'Макіяж та брови', title: 'Архітектура та фарбування брів', duration: '45 хв', price: '850 грн', desc: 'Підбір форми та стійкий барвник.' },
+            { id: 'spa-1', category: 'SPA та масаж', title: 'SPA-ритуал «Золоте сяйво»', duration: '120 хв', price: '3 600 грн', desc: 'Пілінг, обгортання та арома-масаж.' }
+        ];
+
+        const mastersData = [
+            { id: 'master-1', name: 'Олена Романова', role: 'Арт-директор, топ-колорист', image: 'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=600&q=80' },
+            { id: 'master-2', name: 'Софія Білова', role: 'Лікар-косметолог', image: 'https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?auto=format&fit=crop&w=600&q=80' },
+            { id: 'master-3', name: 'Аліна Кравцова', role: 'Майстер нігтьового сервісу', image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80' },
+            { id: 'master-4', name: 'Валерія Морозова', role: 'Візажист та бровіст', image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80' }
+        ];
+
+        const portfolioData = [
+            { id: 'work-1', category: 'Волосся', title: 'Перлинний блонд Airtouch', technique: 'Airtouch + тонування', masterId: 'master-1', serviceId: 'hair-1', desc: 'М’яка розтяжка кольору.', image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80' },
+            { id: 'work-2', category: 'Манікюр', title: 'Нюдова естетика', technique: 'Luxio Coy', masterId: 'master-3', serviceId: 'nail-1', desc: 'Бездоганна архітектура.', image: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=800&q=80' },
+            { id: 'work-3', category: 'Косметологія', title: 'Порцелянова шкіра', technique: 'Масаж + догляд', masterId: 'master-2', serviceId: 'cosmo-2', desc: 'Сяйво та тонус.', image: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=80' }
+        ];
+
+        const serviceCategories = ['Усі послуги', 'Волосся', 'Нігтьовий сервіс', 'Косметологія', 'Макіяж та брови', 'SPA та масаж'];
+        const portfolioCategories = ['Усі роботи', 'Волосся', 'Манікюр', 'Косметологія'];
+        let activeServiceCategory = 'Волосся';
+        let activePortfolioCategory = 'Усі роботи';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applySocialLinks();
+            renderServiceFilters();
+            renderServices();
+            renderPortfolioFilters();
+            renderPortfolio();
+            renderMasters();
+            populateBookingSelects();
+            setupDefaultDates();
+            setupMobileMenu();
+            setupScrollAnimations();
+            setupScrollProgressAndParallax();
+            setupFormSubmissions();
+        });
+
+        function applySocialLinks() {
+            const tgUrl = `https://t.me/${encodeURIComponent(TELEGRAM_USERNAME)}`;
+            const igUrl = `https://www.instagram.com/${encodeURIComponent(INSTAGRAM_USERNAME)}/`;
+            document.querySelectorAll('[data-social="telegram"]').forEach(el => el.href = tgUrl);
+            document.querySelectorAll('[data-social="instagram"]').forEach(el => el.href = igUrl);
+            document.getElementById('success-telegram-btn').href = tgUrl;
+            document.getElementById('success-instagram-btn').href = igUrl;
+        }
+
+        function updateTabIndicator(containerId, indicatorId) {
+            const container = document.getElementById(containerId);
+            const indicator = document.getElementById(indicatorId);
+            const activeBtn = container?.querySelector('[data-active="true"]');
+            if (!container || !indicator || !activeBtn) return;
+            const wrapperRect = container.parentElement.getBoundingClientRect();
+            const btnRect = activeBtn.getBoundingClientRect();
+            indicator.style.width = `${btnRect.width}px`;
+            indicator.style.left = `${btnRect.left - wrapperRect.left}px`;
+        }
+
+        function renderServiceFilters() {
+            const container = document.getElementById('category-filters');
+            container.innerHTML = serviceCategories.map(cat => `<button onclick="selectServiceCategory('${cat}')" data-active="${cat === activeServiceCategory}" class="px-5 py-2.5 rounded-full text-sm font-medium ${cat === activeServiceCategory ? 'bg-charcoal-900 text-cream-50' : 'bg-white text-charcoal-800 border border-cream-300'}">${cat}</button>`).join('');
+            updateTabIndicator('category-filters', 'service-tab-indicator');
+        }
+        function selectServiceCategory(cat) { activeServiceCategory = cat; renderServiceFilters(); renderServices(); }
+        function renderServices() {
+            const grid = document.getElementById('services-grid');
+            const list = activeServiceCategory === 'Усі послуги' ? servicesData : servicesData.filter(s => s.category === activeServiceCategory);
+            grid.innerHTML = list.map((s, i) => `<div style="animation-delay:${i*60}ms" class="item-fade-in hover-lift bg-white p-6 rounded-3xl border border-cream-200 shadow-card flex flex-col justify-between"><div><div class="flex justify-between gap-4"><h3 class="font-serif text-2xl font-semibold">${s.title}</h3><span class="font-serif text-xl font-semibold shrink-0">${s.price}</span></div><p class="text-sm text-charcoal-800/75 mt-2">${s.desc}</p></div><div class="flex justify-between items-center mt-5 pt-4 border-t border-cream-100 text-xs"><span>${s.duration}</span><button onclick="openBookingModal({serviceId:'${s.id}'})" class="font-medium text-gold-600">Записатися →</button></div></div>`).join('');
+        }
+
+        function renderPortfolioFilters() {
+            const container = document.getElementById('portfolio-filters');
+            container.innerHTML = portfolioCategories.map(cat => `<button onclick="selectPortfolioCategory('${cat}')" data-active="${cat === activePortfolioCategory}" class="px-5 py-2.5 rounded-full text-sm font-medium ${cat === activePortfolioCategory ? 'bg-charcoal-900 text-cream-50' : 'bg-white text-charcoal-800 border border-cream-300'}">${cat}</button>`).join('');
+            updateTabIndicator('portfolio-filters', 'portfolio-tab-indicator');
+        }
+        function selectPortfolioCategory(cat) { activePortfolioCategory = cat; renderPortfolioFilters(); renderPortfolio(); }
+        function renderPortfolio() {
+            const grid = document.getElementById('portfolio-grid');
+            const list = activePortfolioCategory === 'Усі роботи' ? portfolioData : portfolioData.filter(w => w.category === activePortfolioCategory);
+            grid.innerHTML = list.map((w, i) => `<div onclick="openLightbox('${w.id}')" style="animation-delay:${i*75}ms" class="item-fade-in hover-lift cursor-pointer bg-white rounded-3xl overflow-hidden border border-cream-200 shadow-card"><div class="aspect-[4/5] relative"><img src="${w.image}" alt="${w.title}" class="w-full h-full object-cover"><div class="absolute inset-0 bg-gradient-to-t from-charcoal-900/75 to-transparent p-6 flex flex-col justify-end text-white"><p class="text-xs text-gold-400">${w.technique}</p><h3 class="font-serif text-2xl">${w.title}</h3></div></div></div>`).join('');
+        }
+
+        function openLightbox(workId) {
+            const work = portfolioData.find(w => w.id === workId);
+            if (!work) return;
+            const master = mastersData.find(m => m.id === work.masterId);
+            const service = servicesData.find(s => s.id === work.serviceId);
+            document.getElementById('lightbox-img').src = work.image;
+            document.getElementById('lightbox-category-badge').textContent = work.category;
+            document.getElementById('lightbox-title').textContent = work.title;
+            document.getElementById('lightbox-desc').textContent = work.desc;
+            document.getElementById('lightbox-technique').textContent = work.technique;
+            document.getElementById('lightbox-master').textContent = master ? master.name : 'LUMIÈRE';
+            document.getElementById('lightbox-price').textContent = service ? service.price : 'За запитом';
+            document.getElementById('lightbox-book-btn').onclick = () => { closeLightbox(); openBookingModal({ serviceId: work.serviceId, masterId: work.masterId }); };
+            const modal = document.getElementById('lightbox-modal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+            requestAnimationFrame(() => modal.classList.add('open'));
+        }
+        function closeLightbox() {
+            const modal = document.getElementById('lightbox-modal');
+            modal.classList.remove('open');
+            setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 280);
+        }
+
+        function renderMasters() {
+            document.getElementById('masters-grid').innerHTML = mastersData.map(m => `<div class="reveal hover-lift bg-white rounded-3xl overflow-hidden border border-cream-200 shadow-card"><div class="aspect-[4/5]"><img src="${m.image}" alt="${m.name}" class="w-full h-full object-cover object-top"></div><div class="p-6"><h3 class="font-serif text-2xl font-semibold">${m.name}</h3><p class="text-xs text-charcoal-800/70">${m.role}</p><button onclick="openBookingModal({masterId:'${m.id}'})" class="mt-4 w-full py-2.5 rounded-full bg-cream-100 hover:bg-charcoal-900 hover:text-cream-50 text-sm font-medium transition-colors">Обрати майстра</button></div></div>`).join('');
+            setupScrollAnimations();
+        }
+
+        function populateBookingSelects() {
+            const sHtml = servicesData.map(s => `<option value="${s.id}">${s.title} — ${s.price}</option>`).join('');
+            const mHtml = `<option value="any">Будь-який вільний спеціаліст</option>` + mastersData.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+            ['modal-service', 'inline-service'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = sHtml; });
+            ['modal-master', 'inline-master'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = mHtml; });
+        }
+
+        function setupDefaultDates() {
+            const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+            ['modal-date', 'inline-date'].forEach(id => { const el = document.getElementById(id); if (el) el.value = tomorrow; });
+        }
+
+        function openBookingModal(options = {}) {
+            document.getElementById('modal-form-container').classList.remove('hidden');
+            document.getElementById('modal-success-container').classList.add('hidden');
+            if (options.serviceId) document.getElementById('modal-service').value = options.serviceId;
+            if (options.masterId) document.getElementById('modal-master').value = options.masterId;
+            document.getElementById('modal-promo-badge').classList.toggle('hidden', !options.promo);
+            const modal = document.getElementById('booking-modal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+            requestAnimationFrame(() => modal.classList.add('open'));
+        }
+        function closeBookingModal() {
+            const modal = document.getElementById('booking-modal');
+            modal.classList.remove('open');
+            setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 280);
+        }
+
+        async function sendBookingToEmail(data, serviceObj, masterObj) {
+            const statusEl = document.getElementById('booking-send-status');
+            try {
+                const res = await fetch('https://api.web3forms.com/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        access_key: WEB3FORMS_ACCESS_KEY,
+                        subject: 'Нова онлайн-заявка LUMIÈRE',
+                        name: data.name,
+                        phone: data.phone,
+                        service: serviceObj ? serviceObj.title : data.serviceId,
+                        master: masterObj ? masterObj.name : 'Будь-який',
+                        date: data.date,
+                        time: data.time,
+                        promo: data.hasPromo ? 'Знижка 15% на перший візит' : 'Без акції'
+                    })
+                });
+                const json = await res.json();
+                statusEl.textContent = json.success
+                    ? 'Заявку надіслано на пошту.'
+                    : `Помилка відправки: ${json.message || 'перевірте ключ Web3Forms'}`;
+            } catch (err) {
+                statusEl.textContent = 'Не вдалося з’єднатися із сервісом пошти.';
+            }
+        }
+
+        function setupFormSubmissions() {
+            document.getElementById('modal-booking-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleBookingSubmit({
+                    serviceId: document.getElementById('modal-service').value,
+                    masterId: document.getElementById('modal-master').value,
+                    date: document.getElementById('modal-date').value,
+                    time: document.getElementById('modal-time').value,
+                    name: document.getElementById('modal-name').value.trim(),
+                    phone: document.getElementById('modal-phone').value.trim(),
+                    hasPromo: !document.getElementById('modal-promo-badge').classList.contains('hidden')
+                });
+            });
+
+            document.getElementById('inline-booking-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const data = {
+                    serviceId: document.getElementById('inline-service').value,
+                    masterId: document.getElementById('inline-master').value,
+                    date: document.getElementById('inline-date').value,
+                    time: document.getElementById('inline-time').value,
+                    name: document.getElementById('inline-name').value.trim(),
+                    phone: document.getElementById('inline-phone').value.trim(),
+                    hasPromo: false
+                };
+                const modal = document.getElementById('booking-modal');
+                modal.classList.remove('hidden'); modal.classList.add('flex');
+                requestAnimationFrame(() => modal.classList.add('open'));
+                handleBookingSubmit(data);
+                e.target.reset();
+                setupDefaultDates();
+            });
+        }
+
+        async function handleBookingSubmit(data) {
+            const serviceObj = servicesData.find(s => s.id === data.serviceId);
+            const masterObj = mastersData.find(m => m.id === data.masterId);
+            const prefill = encodeURIComponent(`Вітаю! Запис: ${serviceObj ? serviceObj.title : ''}, ${data.date} о ${data.time}, ${data.name}, ${data.phone}`);
+            const tgUrl = `https://t.me/${encodeURIComponent(TELEGRAM_USERNAME)}?text=${prefill}`;
+            const igUrl = `https://www.instagram.com/${encodeURIComponent(INSTAGRAM_USERNAME)}/`;
+
+            document.getElementById('success-telegram-btn').href = tgUrl;
+            document.getElementById('success-instagram-btn').href = igUrl;
+            document.getElementById('booking-summary-box').innerHTML = `
+                <div><b>Гість:</b> ${escapeHtml(data.name)}</div>
+                <div><b>Телефон:</b> ${escapeHtml(data.phone)}</div>
+                <div><b>Послуга:</b> ${escapeHtml(serviceObj ? serviceObj.title : '')}</div>
+                <div><b>Дата і час:</b> ${escapeHtml(data.date)} о ${escapeHtml(data.time)}</div>
+            `;
+            document.getElementById('modal-form-container').classList.add('hidden');
+            document.getElementById('modal-success-container').classList.remove('hidden');
+
+            await sendBookingToEmail(data, serviceObj, masterObj);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function setupMobileMenu() {
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+            document.querySelectorAll('.mobile-link').forEach(a => a.addEventListener('click', () => menu.classList.add('hidden')));
+        }
+
+        function setupScrollAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        function setupScrollProgressAndParallax() {
+            const progressBar = document.getElementById('scroll-progress');
+            window.addEventListener('scroll', () => {
+                const h = document.documentElement.scrollHeight - window.innerHeight;
+                if (progressBar && h > 0) progressBar.style.width = `${(window.scrollY / h) * 100}%`;
+            }, { passive: true });
+        }
+    </script>
+</body>
+</html>
